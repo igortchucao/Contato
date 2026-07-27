@@ -16,7 +16,7 @@ public class GameService
     private const int CouplePoint = 1;
 
     // roteiro da partida
-    private const int QuestionsPerGame = 12; // total de perguntas na partida
+    private const int QuestionsPerGame = 20; // total de perguntas na partida
     private const int MaxAnswerLength = 120;
 
     // limites de recurso
