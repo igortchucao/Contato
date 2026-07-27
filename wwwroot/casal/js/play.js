@@ -20,6 +20,7 @@ const myToken = (() => {
   return t;
 })();
 
+const VOTE_BOTH = "BOTH"; // voto especial: as duas respostas estão certas
 const views = ["joinView", "lobbyView", "answerView", "voteView", "revealView", "overView"];
 function show(view) { views.forEach(v => $(v).hidden = (v !== view)); }
 function showErr(msg) { const e = $("joinError"); e.textContent = msg; e.hidden = false; }
@@ -55,8 +56,10 @@ async function createRoom() {
   const name = $("nameInput").value.trim();
   $("joinError").hidden = true;
   if (!name) { showErr("Digite seu nome."); return; }
+  // otimista: marca joined ANTES do invoke pra não perder o 1º "state" do lobby
+  joined = true; myName = name;
   const res = await connection.invoke("CreateRoom", name, myToken);
-  if (!res.ok) { showErr(res.error); return; }
+  if (!res.ok) { joined = false; showErr(res.error); return; }
   afterJoin(res, name);
 }
 
@@ -66,8 +69,9 @@ async function joinRoom() {
   $("joinError").hidden = true;
   if (!name) { showErr("Digite seu nome."); return; }
   if (!code) { showErr("Digite o código da sala."); return; }
+  joined = true; myName = name; roomCode = code;
   const res = await connection.invoke("JoinRoom", code, name, myToken);
-  if (!res.ok) { showErr(res.error); return; }
+  if (!res.ok) { joined = false; showErr(res.error); return; }
   afterJoin(res, name);
 }
 
@@ -77,6 +81,7 @@ function afterJoin(res, name) {
   roomCode = res.code;
   joined = true;
   $("roomCode").textContent = roomCode;
+  if (lastState) renderState(lastState); // garante render caso o state tenha chegado antes
 }
 
 // ------------------------------------------------------------------ render
@@ -164,17 +169,24 @@ function renderVote(s, me) {
     $("voteInstruction").textContent = "Toque na resposta que você acha a correta.";
   }
 
+  const active = canVote && !iVoted;
   const box = $("voteCards");
   box.innerHTML = "";
   s.players.forEach(p => {
     const card = document.createElement("div");
     const mine = p.id === myId;
-    card.className = "ans" + (canVote && !iVoted ? " selectable" : " static");
+    const chosen = me && me.voteFor === p.id;
+    card.className = "ans" + (active ? " selectable" : " static") + (chosen ? " chosen" : "");
     card.innerHTML = `<div class="who">${mine ? "Sua resposta" : "Resposta de " + esc(p.name)}</div>
                       <div class="txt">${esc(p.answer)}</div>`;
-    if (canVote && !iVoted) card.onclick = () => vote(p.id);
+    if (active) card.onclick = () => vote(p.id);
     box.appendChild(card);
   });
+
+  // botão "OS DOIS estão certos"
+  const both = $("bothBtn");
+  both.hidden = !active;
+  both.classList.toggle("chosen", !!(me && me.voteFor === VOTE_BOTH));
 
   const waiting = !canVote || iVoted;
   $("voteWait").hidden = !waiting;
@@ -191,36 +203,39 @@ function renderReveal(s) {
 
   const banner = $("outcomeBanner");
   const msgs = {
-    "sync-match": ["match", "💞 Em sintonia! +2 para cada um"],
+    "sync-match": ["match", "💞 Em sintonia! +1 pro casal"],
     "sync-miss":  ["miss",  "🤔 Vocês discordaram dessa vez!"],
-    "solo-hit":   ["match", "🎯 Acertou em cheio! +3 pra quem chutou"],
+    "solo-hit":   ["match", "🎯 Vocês acertaram! +1 pro casal"],
     "solo-miss":  ["miss",  "❌ Dessa vez não rolou o acerto"],
   };
   const [cls, text] = msgs[s.lastOutcome] || ["miss", ""];
   banner.className = "banner " + cls;
   banner.textContent = text;
 
-  // qual resposta foi votada como certa (voto do alvo no Solo, ou voto convergente no Sync)
-  const correctId = correctAnswerId(s);
+  // qual(is) resposta(s) foram votadas como certas (o voto pode ser "OS DOIS")
+  const correct = correctAnswerId(s); // id de jogador, "BOTH", ou null
   const box = $("revealCards");
   box.innerHTML = "";
   s.players.forEach(p => {
     const card = document.createElement("div");
-    const isCorrect = p.id === correctId;
+    const isCorrect = correct === VOTE_BOTH || correct === p.id;
     card.className = "ans static" + (isCorrect ? " correct" : "");
     let pins = "";
-    s.players.forEach(v => { if (v.voteFor === p.id) pins += `<span class="votepin">✓ ${esc(v.name)} votou aqui</span> `; });
+    s.players.forEach(v => {
+      if (v.voteFor === p.id) pins += `<span class="votepin">✓ ${esc(v.name)} votou aqui</span> `;
+      else if (v.voteFor === VOTE_BOTH) pins += `<span class="votepin">✓ ${esc(v.name)}: os dois</span> `;
+    });
     card.innerHTML = `<div class="who">${esc(p.name)}</div>
                       <div class="txt">${esc(p.answer)}</div>${pins ? "<div>" + pins + "</div>" : ""}`;
     box.appendChild(card);
   });
 
-  renderScores($("revealScores"), s.players);
+  coupleScore($("revealScore"), s);
   $("nextBtn").textContent = (s.questionIndex + 1 >= s.questionTotal) ? "Ver resultado final →" : "Próxima pergunta →";
 }
 
-// resposta considerada certa para destaque: no Solo é a votada pelo alvo;
-// no Sync (concordaram) é a resposta em que os dois votaram
+// resposta(s) considerada(s) certa(s) para destaque: no Solo é o voto do alvo;
+// no Sync (concordaram) é o voto convergente. Pode ser um id de jogador ou "OS DOIS".
 function correctAnswerId(s) {
   if (s.mode === "Solo") {
     const target = s.players.find(p => p.id === s.targetId);
@@ -232,29 +247,20 @@ function correctAnswerId(s) {
 
 function renderOver(s) {
   show("overView");
-  const sorted = [...s.players].sort((a, b) => b.score - a.score);
-  renderScores($("finalScores"), sorted, true);
-  let msg;
-  if (sorted.length === 2 && sorted[0].score === sorted[1].score) {
-    msg = "Empate! Vocês estão realmente conectados 💞";
-  } else if (sorted.length === 2) {
-    const total = sorted[0].score + sorted[1].score;
-    msg = total >= 20 ? "Uau, vocês se conhecem MUITO bem! 🥰"
-        : total >= 10 ? "Nada mal! Dá pra melhorar juntos 😉"
-        : "Hora de conversar mais e se conhecer melhor 😅";
-  } else msg = "";
+  coupleScore($("finalScore"), s, true);
+  const total = s.questionTotal || 1;
+  const pct = s.coupleScore / total;
+  const msg = pct >= 0.8 ? "Uau, vocês se conhecem MUITO bem! 🥰"
+            : pct >= 0.5 ? "Nada mal! Dá pra ficar ainda mais em sintonia 😉"
+            : "Hora de conversar mais e se conhecer melhor 😅";
   $("overMsg").textContent = msg;
 }
 
-function renderScores(box, players, big) {
-  box.innerHTML = "";
-  const max = Math.max(...players.map(p => p.score), 0);
-  players.forEach(p => {
-    const row = document.createElement("div");
-    row.className = "row" + (big && p.score === max && max > 0 ? " lead" : "");
-    row.innerHTML = `<span>${esc(p.name)}</span><b>${p.score}</b>`;
-    box.appendChild(row);
-  });
+// placar único do casal: "X de N"
+function coupleScore(box, s, big) {
+  box.className = "couplescore" + (big ? " big" : "");
+  box.innerHTML = `<span class="label">Placar do casal</span>
+                   <span class="val">${s.coupleScore} <small style="font-size:.5em;color:var(--muted)">de ${s.questionTotal}</small></span>`;
 }
 
 // ------------------------------------------------------------------ ações
@@ -275,6 +281,7 @@ $("createBtn").onclick = createRoom;
 $("joinBtn").onclick = joinRoom;
 $("startBtn").onclick = startGame;
 $("answerBtn").onclick = sendAnswer;
+$("bothBtn").onclick = () => vote(VOTE_BOTH);
 $("nextBtn").onclick = next;
 $("againBtn").onclick = again;
 $("codeInput").addEventListener("input", e => { e.target.value = e.target.value.toUpperCase(); });

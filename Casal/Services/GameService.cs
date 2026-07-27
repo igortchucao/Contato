@@ -12,9 +12,8 @@ public class GameService
     private readonly ConcurrentDictionary<string, Room> _rooms = new(StringComparer.OrdinalIgnoreCase);
     private static readonly Random _rng = new();
 
-    // pontos
-    private const int SyncMatchPoints = 2;   // casal votou igual (em sintonia)
-    private const int SoloHitPoints = 3;     // parceiro acertou o gosto do outro
+    // placar cooperativo: +1 pro casal por pergunta acertada (sem ponto individual)
+    private const int CouplePoint = 1;
 
     // roteiro da partida
     private const int QuestionsPerGame = 12; // total de perguntas na partida
@@ -120,7 +119,7 @@ public class GameService
             if (!room.Players.Any(p => p.Id == connectionId)) return; // qualquer um do casal começa
 
             BuildPlaylist(room);
-            foreach (var p in room.Players) p.Score = 0;
+            room.CoupleScore = 0;
             room.CurrentIndex = -1;
             AdvanceToNextQuestion(room);
         }
@@ -171,7 +170,8 @@ public class GameService
             var voter = room.Players.FirstOrDefault(x => x.Id == connectionId);
             if (voter == null) return;
             if (!CanVote(rq, voter.Id)) return;                       // no Solo, só o alvo vota
-            if (room.Players.All(x => x.Id != forPlayerId)) return;   // resposta inexistente
+            // o voto é o Id de um jogador (a resposta dele) ou "OS DOIS estão certos"
+            if (forPlayerId != Room.VoteBoth && room.Players.All(x => x.Id != forPlayerId)) return;
 
             voter.VoteFor = forPlayerId;
 
@@ -215,7 +215,8 @@ public class GameService
             room.Playlist.Clear();
             room.CurrentIndex = -1;
             room.LastOutcome = null;
-            foreach (var p in room.Players) { p.Answer = null; p.VoteFor = null; p.Score = 0; }
+            room.CoupleScore = 0;
+            foreach (var p in room.Players) { p.Answer = null; p.VoteFor = null; }
         }
 
         await BroadcastStateAsync(room);
@@ -274,11 +275,10 @@ public class GameService
 
         if (rq.Base.Mode == QuestionMode.Sync)
         {
-            // votaram na mesma resposta => estão em sintonia
-            if (a.VoteFor == b.VoteFor)
+            // os dois votaram igual (mesma resposta, ou os dois em "OS DOIS") => casal pontua
+            if (!string.IsNullOrEmpty(a.VoteFor) && a.VoteFor == b.VoteFor)
             {
-                a.Score += SyncMatchPoints;
-                b.Score += SyncMatchPoints;
+                room.CoupleScore += CouplePoint;
                 room.LastOutcome = "sync-match";
             }
             else
@@ -286,13 +286,15 @@ public class GameService
                 room.LastOutcome = "sync-miss";
             }
         }
-        else // Solo: o alvo confirmou se o chute do parceiro está certo
+        else // Solo: o alvo confirma se o chute do parceiro está certo (ou "os dois")
         {
             var target = room.Players.FirstOrDefault(p => p.Id == rq.TargetId);
             var partner = room.Players.FirstOrDefault(p => p.Id != rq.TargetId);
-            if (target != null && partner != null && target.VoteFor == partner.Id)
+            // acertou se o alvo apontou a resposta do parceiro OU marcou "OS DOIS estão certos"
+            if (target != null && partner != null &&
+                (target.VoteFor == partner.Id || target.VoteFor == Room.VoteBoth))
             {
-                partner.Score += SoloHitPoints;   // o parceiro acertou o gosto do alvo
+                room.CoupleScore += CouplePoint;
                 room.LastOutcome = "solo-hit";
             }
             else
@@ -340,11 +342,11 @@ public class GameService
                 category = rq?.Base.Category,
                 targetId = rq?.TargetId,
                 lastOutcome = room.LastOutcome,
+                coupleScore = room.CoupleScore,
                 players = room.Players.Select(p => new
                 {
                     id = p.Id,
                     name = p.Name,
-                    score = p.Score,
                     connected = p.Connected,
                     answered = !string.IsNullOrEmpty(p.Answer),
                     voted = !string.IsNullOrEmpty(p.VoteFor),

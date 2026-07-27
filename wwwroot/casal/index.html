@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
 <title>Quiz do Casal 💞</title>
-<link rel="stylesheet" href="css/style.css?v=2" />
+<link rel="stylesheet" href="css/style.css?v=3" />
 </head>
 <body>
 <div class="wrap">
@@ -70,6 +70,7 @@
     <p id="voteInstruction" class="sub"></p>
 
     <div id="voteCards" class="cards"></div>
+    <button id="bothBtn" class="btn both" hidden>✌️ OS DOIS estão certos</button>
 
     <div id="voteWait" class="waitbox" hidden>
       <div class="spinner"></div>
@@ -83,7 +84,7 @@
     <h2 id="qText3" class="question">Pergunta…</h2>
     <div id="revealCards" class="cards"></div>
 
-    <div class="scoreboard" id="revealScores"></div>
+    <div class="couplescore" id="revealScore"></div>
 
     <button id="nextBtn" class="btn primary">Próxima pergunta →</button>
   </section>
@@ -91,7 +92,7 @@
   <!-- ================= FIM ================= -->
   <section id="overView" class="view" hidden>
     <h1 id="overTitle">Fim de jogo!</h1>
-    <div class="scoreboard big" id="finalScores"></div>
+    <div class="couplescore big" id="finalScore"></div>
     <p class="sub" id="overMsg"></p>
     <button id="againBtn" class="btn primary">Jogar de novo</button>
   </section>
@@ -99,6 +100,6 @@
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
-<script src="js/play.js"></script>
+<script src="js/play.js?v=3"></script>
 </body>
 </html>

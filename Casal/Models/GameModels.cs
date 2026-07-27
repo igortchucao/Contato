@@ -33,12 +33,12 @@ public class Player
     public string Id { get; set; } = "";       // connectionId do SignalR (MUDA a cada reconexão)
     public string Token { get; set; } = "";    // identidade estável do cliente (não muda ao reconectar)
     public string Name { get; set; } = "";
-    public int Score { get; set; }
     public bool Connected { get; set; } = true;
 
     // --- pergunta atual ---
     public string? Answer { get; set; }        // resposta digitada nesta pergunta
-    public string? VoteFor { get; set; }       // Id do jogador cuja resposta este votou como "certa"
+    // Id do jogador cuja resposta este votou como "certa", OU Room.VoteBoth ("os dois estão certos")
+    public string? VoteFor { get; set; }
 }
 
 /// <summary>Uma pergunta já preparada para a rodada: com alvo definido (solo) e texto resolvido.</summary>
@@ -50,9 +50,15 @@ public class RoundQuestion
 
 public class Room
 {
+    /// <summary>Voto especial: as duas respostas estão certas ("OS DOIS").</summary>
+    public const string VoteBoth = "BOTH";
+
     public string Code { get; set; } = "";
     public List<Player> Players { get; } = new();   // no máximo 2 (o casal)
     public GamePhase Phase { get; set; } = GamePhase.Lobby;
+
+    // placar do CASAL (cooperativo): +1 por pergunta acertada juntos, sem ponto individual
+    public int CoupleScore { get; set; }
 
     // --- roteiro da partida ---
     public List<RoundQuestion> Playlist { get; } = new();

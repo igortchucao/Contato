@@ -94,9 +94,14 @@ input:focus, textarea:focus { outline: none; border-color: var(--primary); }
 .banner.match { background: rgba(61,220,151,.15); color: var(--ok); border: 1px solid var(--ok); }
 .banner.miss { background: rgba(255,123,107,.14); color: var(--miss); border: 1px solid var(--miss); }
 
-.scoreboard { display: flex; flex-direction: column; gap: 8px; }
-.scoreboard .row { display: flex; justify-content: space-between; align-items: center;
-  background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; font-size: 17px; }
-.scoreboard .row b { font-size: 20px; color: var(--gold); }
-.scoreboard.big .row { padding: 18px 20px; font-size: 20px; }
-.scoreboard .row.lead { border-color: var(--gold); box-shadow: 0 0 12px rgba(255,207,74,.2); }
+/* botão "OS DOIS estão certos" */
+.btn.both { border: 2px solid var(--primary); background: rgba(255,92,138,.08); color: var(--primary2); }
+.btn.both.chosen { background: rgba(255,92,138,.2); color: var(--txt); }
+
+/* placar único do casal (cooperativo) */
+.couplescore { display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: var(--card); border: 1px solid var(--gold); border-radius: 16px; padding: 16px; }
+.couplescore .label { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+.couplescore .val { font-size: 34px; font-weight: 800; color: var(--gold); }
+.couplescore.big { padding: 26px; }
+.couplescore.big .val { font-size: 52px; }
