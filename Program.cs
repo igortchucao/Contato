@@ -14,6 +14,7 @@ builder.Services.AddSignalR(options =>
 // por isso ficam sempre qualificadas pelo namespace do jogo)
 builder.Services.AddSingleton<Contato.Services.GameService>();
 builder.Services.AddSingleton<Soberania.Services.GameService>();
+builder.Services.AddSingleton<Casal.Services.GameService>();
 
 // no Render (e outros hosts) a porta vem na variável de ambiente PORT
 var port = Environment.GetEnvironmentVariable("PORT");
@@ -27,6 +28,7 @@ app.UseStaticFiles();
 
 app.MapHub<Contato.Hubs.GameHub>("/hubs/contato");
 app.MapHub<Soberania.Hubs.GameHub>("/hubs/soberania");
+app.MapHub<Casal.Hubs.GameHub>("/hubs/casal");
 
 // health check leve p/ o keep-warm (evita o Render hibernar no plano free)
 app.MapGet("/healthz", () => Results.Text("ok"));

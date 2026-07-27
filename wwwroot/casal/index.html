@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<title>Quiz do Casal 💞</title>
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= ENTRADA ================= -->
+  <section id="joinView" class="view">
+    <h1>💞 Quiz do Casal</h1>
+    <p class="sub">Cada um no seu celular. Descubram o quanto se conhecem!</p>
+
+    <label class="field">
+      <span>Seu nome</span>
+      <input id="nameInput" maxlength="20" placeholder="Ex.: Igor" autocomplete="off" />
+    </label>
+
+    <button id="createBtn" class="btn primary">Criar sala</button>
+
+    <div class="divider"><span>ou entre numa sala</span></div>
+
+    <label class="field">
+      <span>Código da sala</span>
+      <input id="codeInput" maxlength="4" placeholder="ABCD" autocomplete="off"
+             style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:24px" />
+    </label>
+    <button id="joinBtn" class="btn">Entrar</button>
+
+    <p id="joinError" class="err" hidden></p>
+  </section>
+
+  <!-- ================= LOBBY ================= -->
+  <section id="lobbyView" class="view" hidden>
+    <div class="roompill">Sala <b id="roomCode">----</b></div>
+    <h2>Sala do casal</h2>
+    <p class="sub" id="lobbyHint">Compartilhe o código com seu par.</p>
+
+    <div id="lobbyPlayers" class="players"></div>
+
+    <button id="startBtn" class="btn primary" disabled>Começar</button>
+    <p class="sub" id="waitPartner" hidden>Esperando o par entrar…</p>
+  </section>
+
+  <!-- ================= RESPONDENDO ================= -->
+  <section id="answerView" class="view" hidden>
+    <div class="progress"><span id="qProgress">1 / 12</span> <span id="qBadge" class="badge"></span></div>
+    <h2 id="qText" class="question">Pergunta…</h2>
+    <p id="soloNote" class="solonote" hidden></p>
+
+    <label class="field">
+      <span id="answerLabel">Sua resposta</span>
+      <textarea id="answerInput" maxlength="120" rows="2" placeholder="Escreva aqui…"></textarea>
+    </label>
+    <button id="answerBtn" class="btn primary">Enviar resposta</button>
+
+    <div id="answerWait" class="waitbox" hidden>
+      <div class="spinner"></div>
+      <p>Resposta enviada! Esperando <b id="waitName">seu par</b>…</p>
+    </div>
+  </section>
+
+  <!-- ================= VOTAÇÃO ================= -->
+  <section id="voteView" class="view" hidden>
+    <div class="progress"><span id="qProgress2">1 / 12</span> <span id="qBadge2" class="badge"></span></div>
+    <h2 id="qText2" class="question">Pergunta…</h2>
+    <p id="voteInstruction" class="sub"></p>
+
+    <div id="voteCards" class="cards"></div>
+
+    <div id="voteWait" class="waitbox" hidden>
+      <div class="spinner"></div>
+      <p id="voteWaitMsg">Esperando o voto do seu par…</p>
+    </div>
+  </section>
+
+  <!-- ================= RESULTADO ================= -->
+  <section id="revealView" class="view" hidden>
+    <div id="outcomeBanner" class="banner"></div>
+    <h2 id="qText3" class="question">Pergunta…</h2>
+    <div id="revealCards" class="cards"></div>
+
+    <div class="scoreboard" id="revealScores"></div>
+
+    <button id="nextBtn" class="btn primary">Próxima pergunta →</button>
+  </section>
+
+  <!-- ================= FIM ================= -->
+  <section id="overView" class="view" hidden>
+    <h1 id="overTitle">Fim de jogo!</h1>
+    <div class="scoreboard big" id="finalScores"></div>
+    <p class="sub" id="overMsg"></p>
+    <button id="againBtn" class="btn primary">Jogar de novo</button>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+<script src="js/play.js"></script>
+</body>
+</html>
