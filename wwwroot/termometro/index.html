@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Termômetro 🌡️</title>
+<link rel="stylesheet" href="css/style.css?v=3" />
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= ENTRADA ================= -->
+  <section id="joinView" class="view">
+    <h1>🌡️ Termômetro</h1>
+    <p class="sub">Um dá a dica, o outro adivinha onde fica na barra.</p>
+
+    <label class="field">
+      <span>Seu nome</span>
+      <input id="nameInput" maxlength="20" placeholder="Ex.: Igor" autocomplete="off" />
+    </label>
+
+    <button id="createBtn" class="btn primary">Criar sala</button>
+
+    <div class="divider"><span>ou entre numa sala</span></div>
+
+    <label class="field">
+      <span>Código da sala</span>
+      <input id="codeInput" maxlength="4" placeholder="ABCD" autocomplete="off"
+             style="text-transform:uppercase;letter-spacing:4px;text-align:center;font-size:24px" />
+    </label>
+    <button id="joinBtn" class="btn">Entrar</button>
+
+    <p id="joinError" class="err" hidden></p>
+  </section>
+
+  <!-- ================= LOBBY ================= -->
+  <section id="lobbyView" class="view" hidden>
+    <div class="roompill">Sala <b id="roomCode">----</b></div>
+    <h2>Sala do Termômetro</h2>
+    <p class="sub" id="lobbyHint">Compartilhe o código com seu par.</p>
+
+    <div id="lobbyPlayers" class="players"></div>
+
+    <button id="startBtn" class="btn primary" disabled>Começar</button>
+    <p class="sub" id="waitPartner" hidden>Esperando o par entrar…</p>
+
+    <div class="howto">
+      <b>Como joga:</b> a cada rodada um recebe um <b>tema</b> e uma <b>nota secreta</b>
+      na barra (o topo é a nota máxima). Ele diz em voz alta um exemplo desse tema
+      no nível da nota — o outro escuta e move o medidor pra acertar. Vocês pontuam
+      <b>juntos</b> quanto mais perto chegar. Os papéis trocam a cada rodada.
+    </div>
+  </section>
+
+  <!-- ================= DANDO A DICA ================= -->
+  <section id="clueView" class="view" hidden>
+    <div class="progress"><span id="clueProgress">1 / 10</span> <span class="badge role">🗣️ Você dá a dica</span></div>
+    <div class="themebox">Tema: <b id="clueTheme">…</b></div>
+    <p class="sub">Diga em voz alta um exemplo desse tema no nível da marca. <b id="partnerName">Seu par</b> vai tentar acertar.</p>
+
+    <div class="meterrow">
+      <div class="meter">
+        <div class="meter-fill" id="clueFill"></div>
+        <div class="marker" id="clueMarker"><span class="marker-line"></span><span class="marker-flag">🎯</span></div>
+        <div class="marker liveguess" id="clueLiveGuess" hidden><span class="marker-line"></span><span class="marker-flag">👉</span></div>
+        <span class="scale-top">100</span>
+        <span class="scale-bot">0</span>
+      </div>
+      <div class="targetnum">Nota secreta: <b id="clueValue">–</b></div>
+    </div>
+
+    <button id="clueBtn" class="btn primary">Já dei a dica →</button>
+  </section>
+
+  <!-- ================= ADIVINHANDO ================= -->
+  <section id="guessView" class="view" hidden>
+    <div class="progress"><span id="guessProgress">1 / 10</span> <span class="badge role guess">🤔 Você adivinha</span></div>
+    <div class="themebox">Tema: <b id="guessTheme">…</b></div>
+    <p class="sub">Ouça a dica e arraste o medidor pra onde você acha que fica.</p>
+
+    <div class="meterrow">
+      <div class="meter" id="guessMeter">
+        <div class="meter-fill grab" id="guessFill"></div>
+        <div class="marker grab" id="guessMarker"><span class="marker-line"></span><span class="marker-flag">👉</span></div>
+        <span class="scale-top">100</span>
+        <span class="scale-bot">0</span>
+      </div>
+      <div class="targetnum">Seu palpite: <b id="guessValue">50</b></div>
+    </div>
+
+    <button id="guessBtn" class="btn primary">Confirmar palpite ✓</button>
+    <div id="guessWaitClue" class="waitbox" hidden>
+      <div class="spinner"></div>
+      <p>Esperando <b id="waitGiverName">seu par</b> dar a dica…</p>
+    </div>
+  </section>
+
+  <!-- ================= RESULTADO ================= -->
+  <section id="revealView" class="view" hidden>
+    <div id="revealBanner" class="banner"></div>
+    <div class="themebox">Tema: <b id="revealTheme">…</b></div>
+
+    <div class="meterrow">
+      <div class="meter">
+        <div class="marker target" id="revealTarget"><span class="marker-line"></span><span class="marker-flag">🎯</span></div>
+        <div class="marker guessm" id="revealGuess"><span class="marker-line"></span><span class="marker-flag">👉</span></div>
+        <span class="scale-top">100</span>
+        <span class="scale-bot">0</span>
+      </div>
+      <div class="revealnums">
+        <div>🎯 Nota: <b id="revealTargetNum">–</b></div>
+        <div>👉 Palpite: <b id="revealGuessNum">–</b></div>
+        <div class="dist">Diferença: <b id="revealDist">–</b></div>
+      </div>
+    </div>
+
+    <div class="couplescore" id="revealScore"></div>
+    <button id="nextBtn" class="btn primary">Próxima rodada →</button>
+  </section>
+
+  <!-- ================= FIM ================= -->
+  <section id="overView" class="view" hidden>
+    <h1 id="overTitle">Fim de jogo!</h1>
+    <div class="couplescore big" id="finalScore"></div>
+    <p class="sub" id="overMsg"></p>
+    <button id="againBtn" class="btn primary">Jogar de novo</button>
+  </section>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/8.0.7/signalr.min.js"></script>
+<script src="js/play.js?v=5"></script>
+</body>
+</html>
