@@ -185,6 +185,8 @@ function renderGuessWaiting(s) {
   canGuess = false;
   $("guessMeter").classList.add("waiting");   // medidor cinza: ainda não pode mexer
   $("guessFill").style.height = "0%";
+  setMarker($("guessMarker"), 0);
+  $("guessValue").textContent = "??";         // sem palpite ainda
 }
 
 // adivinhador movendo o medidor (fase Guessing, não sou o giver)
@@ -197,9 +199,9 @@ function renderGuess(s) {
   canGuess = true;
   const b = $("guessBtn");
   b.hidden = false; b.disabled = false; b.textContent = "Confirmar palpite ✓";
-  guessValue = 50;
-  applyGuess(50);
-  sendMove();   // mostra a posição inicial pro outro já acompanhar
+  guessValue = 0;
+  applyGuess(0);   // sempre começa no zero (00), sem herdar o palpite anterior
+  sendMove();      // mostra a posição inicial pro outro já acompanhar
 }
 
 function renderReveal(s) {
@@ -253,7 +255,7 @@ function applyGuess(v) {
   guessValue = Math.max(0, Math.min(100, Math.round(v)));
   $("guessFill").style.height = guessValue + "%";
   setMarker($("guessMarker"), guessValue);
-  $("guessValue").textContent = guessValue;
+  $("guessValue").textContent = String(guessValue).padStart(2, "0"); // ex.: 00, 05, 55
 }
 
 // arrastar/tocar no medidor do adivinhador

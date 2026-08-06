@@ -34,7 +34,21 @@ public class GameService
         "Marcas de tênis", "Marcas de roupa", "Sabores de sorvete", "Pizzas",
         "Presentes de aniversário", "Lugares pra primeiro encontro", "Feriados",
         "Estações do ano", "Dias da semana", "Matérias da escola", "Instrumentos musicais",
-        "Frutas", "Legumes", "Cafés", "Doces de festa junina", "Personagens de novela"
+        "Frutas", "Legumes", "Cafés", "Doces de festa junina", "Personagens de novela",
+
+        // temas mais específicos / engraçados
+        "Parte do corpo pra perder", "Acompanhamentos pra comer com arroz",
+        "Pessoas que você sairia na mão", "Desculpas pra faltar no trabalho",
+        "Coisas pra levar pra uma ilha deserta", "Nomes pra dar pra um cachorro",
+        "Comidas que dão gases", "Motivos pra terminar um namoro",
+        "Coisas pra roubar de um hotel", "Superpoderes inúteis",
+        "Presentes de amigo secreto ruins", "Apelidos constrangedores",
+        "Coisas pra esconder da sogra", "Vizinhos irritantes",
+        "Lugares pra fazer xixi de emergência", "Jeitos de acordar de manhã",
+        "Coisas pra fazer escondido no trabalho", "Aplicativos pra deletar do celular",
+        "Sabores de refrigerante", "Marcas de cerveja", "Tipos de chinelo",
+        "Coisas pra falar num elevador", "Fantasias de Carnaval",
+        "Cheiros pra sentir de manhã", "Coisas pra fazer na fila do banco"
     };
 
     public GameService(IHubContext<GameHub> hub) => _hub = hub;
